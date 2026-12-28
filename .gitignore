@@ -1,0 +1,16 @@
+# dependências e build
+node_modules
+dist
+
+# variáveis locais (URL do Apps Script)
+.env
+.env.local
+.env.*.local
+
+# ferramentas / sistema
+.claude/
+.vercel
+.netlify
+.DS_Store
+Thumbs.db
+*.log
