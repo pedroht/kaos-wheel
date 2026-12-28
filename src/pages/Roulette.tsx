@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Wheel, { rotationFor } from '../components/Wheel'
 import { useStore } from '../store'
 import type { RoleType } from '../data/mock'
+import { useI18n } from '../i18n'
 
 const SPIN_MS = 4500
 const MAX_NAMES = 100
@@ -10,14 +11,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 type Tab = 'winners' | 'history'
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: string) {
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return value // texto como veio da planilha
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 }
 
 export default function RoulettePage() {
   const { members, winners, setWinner, resetRound, history, addHistory, clearHistory, mode, canEdit } = useStore()
+  const { t, locale } = useI18n()
   const names = useMemo(() => members.slice(0, MAX_NAMES).map((m) => m.name), [members])
 
   // Nomes desenhados na roda: só quem ainda pode ser sorteado nesta rodada
@@ -76,31 +78,31 @@ export default function RoulettePage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Roleta do Kaos</h1>
-        <p className="muted">{names.length} participantes · sorteia um Condutor e um VIP</p>
+        <h1>{t('rl.title')}</h1>
+        <p className="muted">{t('rl.subtitle', { n: names.length })}</p>
       </div>
 
       <div className="roulette-layout">
         <section className="card wheel-card">
           {!canEdit && (
             <div className="notice">
-              Você pode girar à vontade, mas só admins salvam o resultado no histórico. <Link to="/admin">Entrar como admin</Link>
+              {t('rl.visitor')} <Link to="/admin">{t('nav.login')}</Link>
             </div>
           )}
           <Wheel names={wheelNames} rotation={rotation} durationMs={SPIN_MS} highlight={highlight} />
           <div className="spin-status">
-            {spinning ? <span className="pulse">Sorteando {spinning}…</span> : <span className="muted">Pronto para girar</span>}
+            {spinning ? <span className="pulse">{t('rl.drawing', { role: t(`role.${spinning}`) })}</span> : <span className="muted">{t('rl.ready')}</span>}
           </div>
           <button className="btn primary big" onClick={rollBoth} disabled={busy || names.length < 2}>
-            {busy ? 'Girando…' : 'Rolar'}
+            {busy ? t('rl.spinning') : t('rl.spin')}
           </button>
         </section>
 
         <aside className="card side">
           <div className="tabs">
-            <button className={'tab' + (tab === 'winners' ? ' active' : '')} onClick={() => setTab('winners')}>Ganhadores</button>
+            <button className={'tab' + (tab === 'winners' ? ' active' : '')} onClick={() => setTab('winners')}>{t('rl.winners')}</button>
             <button className={'tab' + (tab === 'history' ? ' active' : '')} onClick={() => setTab('history')}>
-              Histórico <span className="count">{history.length}</span>
+              {t('rl.history')} <span className="count">{history.length}</span>
             </button>
           </div>
 
@@ -123,18 +125,18 @@ export default function RoulettePage() {
               <div className="round-info">
                 <span className="muted small">
                   {winners.used.length === 0
-                    ? `${names.length} nomes na roleta`
-                    : `${remaining} de ${names.length} nomes ainda podem sair nesta rodada`}
+                    ? t('rl.namesOnWheel', { n: names.length })
+                    : t('rl.remaining', { r: remaining, n: names.length })}
                 </span>
                 {skipped.length > 0 && (
                   <div className="skipped">
-                    <span className="skipped-label">Perderam a vez</span>
+                    <span className="skipped-label">{t('rl.skipped')}</span>
                     {skipped.map((n) => <span key={n} className="skipped-name">{n}</span>)}
                   </div>
                 )}
               </div>
               <button className="btn wide" onClick={rollBoth} disabled={busy || names.length < 2}>
-                ↻ Rolar novamente
+                ↻ {t('rl.again')}
               </button>
             </div>
           )}
@@ -142,24 +144,24 @@ export default function RoulettePage() {
           {tab === 'history' && (
             <div className="history">
               {history.length === 0 ? (
-                <p className="muted center pad">Nenhuma rolagem ainda.</p>
+                <p className="muted center pad">{t('rl.empty')}</p>
               ) : (
                 <ul className="history-list">
                   {history.map((h) => (
                     <li key={h.id}>
-                      <span className={'badge ' + (h.type === 'Condutor' ? 'b-condutor' : 'b-vip')}>{h.type}</span>
+                      <span className={'badge ' + (h.type === 'Condutor' ? 'b-condutor' : 'b-vip')}>{t(`role.${h.type}`)}</span>
                       <span className="h-name">{h.name}</span>
                       {h.reroll && <span className="badge b-reroll">re-roll</span>}
                       <span className="h-meta">
-                        <span className="h-date">{formatDate(h.date)}</span>
-                        {h.by && <span className="h-by">por {h.by}</span>}
+                        <span className="h-date">{formatDate(h.date, locale)}</span>
+                        {h.by && <span className="h-by">{t('rl.by', { name: h.by })}</span>}
                       </span>
                     </li>
                   ))}
                 </ul>
               )}
               {history.length > 0 && mode === 'demo' && (
-                <button className="btn ghost small" onClick={clearHistory} disabled={busy}>Limpar histórico (demo)</button>
+                <button className="btn ghost small" onClick={clearHistory} disabled={busy}>{t('rl.clear')}</button>
               )}
             </div>
           )}
@@ -170,16 +172,18 @@ export default function RoulettePage() {
 }
 
 function WinnerSlot(props: { label: RoleType; name: string | null; loading: boolean; disabled: boolean; onReroll: () => void }) {
+  const { t } = useI18n()
+  const role = t(`role.${props.label}`)
   const cls = props.label === 'Condutor' ? 'slot-condutor' : 'slot-vip'
   return (
     <div className={'slot ' + cls}>
       <div className="slot-info">
-        <span className="slot-label">{props.label}</span>
+        <span className="slot-label">{role}</span>
         <span className={'slot-name' + (props.loading ? ' pulse' : '')}>
           {props.loading ? '…' : props.name ?? '—'}
         </span>
       </div>
-      <button className="btn icon" onClick={props.onReroll} disabled={props.disabled} title={`Re-roll ${props.label}`}>
+      <button className="btn icon" onClick={props.onReroll} disabled={props.disabled} title={`Re-roll ${role}`}>
         ↻ Re-roll
       </button>
     </div>

@@ -1,6 +1,7 @@
 // Cliente da API do Apps Script (apps-script/Code.gs).
 
 import type { RoleType } from './data/mock'
+import { translate } from './i18n'
 
 export interface ApiData {
   title: string
@@ -28,15 +29,19 @@ export function isValidApiUrl(url: string) {
 }
 
 async function parse<T>(res: Response): Promise<T> {
-  if (!res.ok) throw new ApiError(`Erro ${res.status} ao falar com a planilha.`)
+  if (!res.ok) throw new ApiError(translate('api.http', { status: res.status }))
   let data: { ok: boolean; error?: string; code?: string } & T
   try {
     data = await res.json()
   } catch {
     // Apps Script devolve HTML quando a implantação não está pública ou a URL está errada
-    throw new ApiError('A URL do Apps Script não respondeu JSON. Confira se a implantação está como "Qualquer pessoa".')
+    throw new ApiError(translate('api.notJson'))
   }
-  if (!data.ok) throw new ApiError(data.error || 'Erro desconhecido.', data.code)
+  if (!data.ok) {
+    // Erros conhecidos do servidor são traduzidos pelo código; o resto vem como o servidor mandou
+    const msg = data.code === 'UNAUTHORIZED' ? translate('api.unauthorized') : data.error || translate('api.unknown')
+    throw new ApiError(msg, data.code)
+  }
   return data
 }
 
@@ -45,7 +50,7 @@ export async function fetchData(url: string): Promise<ApiData> {
     return await parse<ApiData>(await fetch(url, { method: 'GET', redirect: 'follow' }))
   } catch (e) {
     if (e instanceof ApiError) throw e
-    throw new ApiError('Não foi possível conectar à planilha. Confira a URL do Apps Script.')
+    throw new ApiError(translate('api.connect'))
   }
 }
 
@@ -68,6 +73,6 @@ export async function post<T = Record<string, unknown>>(url: string, key: string
     return await parse<T>(res)
   } catch (e) {
     if (e instanceof ApiError) throw e
-    throw new ApiError('Falha de conexão ao salvar na planilha.')
+    throw new ApiError(translate('api.saveFail'))
   }
 }

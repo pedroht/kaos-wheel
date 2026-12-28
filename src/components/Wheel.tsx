@@ -1,4 +1,7 @@
-const PALETTE = ['#ff3d6e', '#7c4dff', '#ffb020', '#16c9a6', '#2f8cff', '#ff6b2c', '#c94dff', '#3ddc84']
+// Tema "Ranking de temporada": alterna tons escuros (texto claro) e claros (texto escuro)
+const PALETTE = ['#2f6fe0', '#f2d27a', '#1c3f8f', '#b48cff', '#4f8cff', '#e2b955', '#24427f', '#c8d2e8']
+const LIGHT = new Set(['#f2d27a', '#b48cff', '#e2b955', '#c8d2e8'])
+const textColor = (i: number) => (LIGHT.has(PALETTE[i % PALETTE.length]) ? '#0c1530' : '#ffffff')
 
 interface Props {
   names: string[]
@@ -31,8 +34,13 @@ export default function Wheel({ names, rotation, durationMs, highlight }: Props)
           transition: durationMs ? `transform ${durationMs}ms cubic-bezier(0.12, 0.8, 0.12, 1)` : 'none',
         }}
       >
-        <circle r="103" fill="#0d0d14" stroke="#2a2a3a" strokeWidth="2" />
-        {names.length === 0 && <circle r={R} fill="#1a1a26" />}
+        <circle r="103.5" fill="#0c1530" stroke="#c9a24a" strokeWidth="1.5" />
+        <circle r="101.2" fill="none" stroke="#f2d27a" strokeWidth="1" />
+        {Array.from({ length: 24 }, (_, i) => {
+          const [x, y] = polar(i * 15, 102.4)
+          return <circle key={'rv' + i} cx={x} cy={y} r="0.9" fill="#fff3c4" />
+        })}
+        {names.length === 0 && <circle r={R} fill="#18264f" />}
         {names.length === 1 && <circle r={R} fill={PALETTE[0]} />}
         {names.length > 1 &&
           names.map((name, i) => {
@@ -49,7 +57,7 @@ export default function Wheel({ names, rotation, durationMs, highlight }: Props)
                 d={`M0 0 L${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`}
                 fill={color}
                 opacity={dim ? 0.35 : 1}
-                stroke="#0d0d14"
+                stroke="#0c1530"
                 strokeWidth={n > 60 ? 0.3 : 0.6}
                 style={{ transition: 'opacity 300ms' }}
               />
@@ -63,8 +71,8 @@ export default function Wheel({ names, rotation, durationMs, highlight }: Props)
               key={'t' + i}
               transform={`rotate(${mid}) translate(0 ${-R + 6}) rotate(90)`}
               fontSize={fontSize}
-              fill="#0d0d14"
-              fontWeight={700}
+              fill={names.length === 1 ? textColor(0) : textColor(i)}
+              fontWeight={800}
               textAnchor="start"
               dominantBaseline="central"
               opacity={highlight != null && highlight !== i ? 0.4 : 1}
@@ -73,8 +81,9 @@ export default function Wheel({ names, rotation, durationMs, highlight }: Props)
             </text>
           )
         })}
-        <circle r="16" fill="#0d0d14" stroke="#2a2a3a" strokeWidth="2" />
-        <text fontSize="9" fill="#fff" fontWeight={700} textAnchor="middle" dominantBaseline="central">K</text>
+        <circle r="18" fill="#0c1530" stroke="#c9a24a" strokeWidth="1.5" />
+        <polygon points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#f2d27a" stroke="#c9a24a" strokeWidth="1" />
+        <text fontSize="11" fill="#4a3500" fontFamily="'Russo One', sans-serif" textAnchor="middle" dominantBaseline="central">K</text>
       </svg>
     </div>
   )

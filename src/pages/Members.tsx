@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../store'
+import { useI18n } from '../i18n'
 
 const QUICK = [1, 5, 10]
 
 export default function MembersPage() {
   const { members, adjustPoints, setPoints, setExclude, canEdit } = useStore()
+  const { t } = useI18n()
   const [selected, setSelected] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [custom, setCustom] = useState('')
@@ -25,10 +27,10 @@ export default function MembersPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Membros do Kaos</h1>
+        <h1>{t('mem.title')}</h1>
         <p className="muted">
-          {members.length} membros ·{' '}
-          {canEdit ? 'clique em um nome para editar os pontos' : <>só admins editam pontos (<Link to="/admin">entrar</Link>)</>}
+          {t('mem.count', { n: members.length })} ·{' '}
+          {canEdit ? t('mem.clickToEdit') : <>{t('mem.adminOnly')} (<Link to="/admin">{t('mem.login')}</Link>)</>}
         </p>
       </div>
 
@@ -36,7 +38,7 @@ export default function MembersPage() {
         <section className="card members-card">
           <input
             className="search"
-            placeholder="Buscar membro…"
+            placeholder={t('mem.search')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -50,18 +52,18 @@ export default function MembersPage() {
                 >
                   <span className="avatar">{m.name.charAt(0).toUpperCase()}</span>
                   <span className="m-name">{m.name}</span>
-                  {m.exclude && <span className="badge b-excluded" title="Exclude from train = Sim">fora do trem</span>}
+                  {m.exclude && <span className="badge b-excluded" title="Exclude from train = Sim">{t('common.outOfTrain')}</span>}
                   <span className="m-points mono">{m.points} pts</span>
                 </button>
               </li>
             ))}
-            {list.length === 0 && <li className="muted center pad">Ninguém encontrado.</li>}
+            {list.length === 0 && <li className="muted center pad">{t('mem.notFound')}</li>}
           </ul>
         </section>
 
         {current && (
           <aside className="card panel">
-            <button className="close" onClick={() => setSelected(null)} aria-label="Fechar">×</button>
+            <button className="close" onClick={() => setSelected(null)} aria-label={t('mem.close')}>×</button>
             <div className="panel-head">
               <span className="avatar big">{current.name.charAt(0).toUpperCase()}</span>
               <h2>{current.name}</h2>
@@ -69,15 +71,15 @@ export default function MembersPage() {
 
             <div className="points-display">
               <span className="points-value mono">{current.points}</span>
-              <span className="muted">pontos</span>
+              <span className="muted">{t('mem.points')}</span>
             </div>
-            <p className="hint center" style={{ marginTop: '-0.75rem' }}>Remover mais do que a pessoa tem deixa em 0.</p>
+            <p className="hint center" style={{ marginTop: '-0.75rem' }}>{t('mem.zeroHint')}</p>
 
-            <div className="train-toggle" role="group" aria-label="Trem da noite">
-              <span className="train-label">Trem da noite</span>
+            <div className="train-toggle" role="group" aria-label={t('mem.nightTrain')}>
+              <span className="train-label">{t('mem.nightTrain')}</span>
               <div className="segmented">
-                <button className={!current.exclude ? 'on in' : ''} onClick={() => setExclude(current.name, false)}>No trem</button>
-                <button className={current.exclude ? 'on out' : ''} onClick={() => setExclude(current.name, true)}>Fora do trem</button>
+                <button className={!current.exclude ? 'on in' : ''} onClick={() => setExclude(current.name, false)}>{t('mem.inTrain')}</button>
+                <button className={current.exclude ? 'on out' : ''} onClick={() => setExclude(current.name, true)}>{t('mem.outTrain')}</button>
               </div>
             </div>
 
@@ -94,22 +96,22 @@ export default function MembersPage() {
               <input
                 type="number"
                 className="mono"
-                placeholder="Valor"
+                placeholder={t('mem.value')}
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
               />
-              <button className="btn plus" disabled={!customOk} onClick={() => { add(Math.abs(customValue)); setCustom('') }}>Adicionar</button>
-              <button className="btn minus" disabled={!customOk || current.points === 0} onClick={() => { add(-Math.abs(customValue)); setCustom('') }}>Remover</button>
+              <button className="btn plus" disabled={!customOk} onClick={() => { add(Math.abs(customValue)); setCustom('') }}>{t('mem.add')}</button>
+              <button className="btn minus" disabled={!customOk || current.points === 0} onClick={() => { add(-Math.abs(customValue)); setCustom('') }}>{t('mem.remove')}</button>
             </div>
 
             <button
               className="btn danger wide"
               disabled={current.points === 0}
               onClick={() => {
-                if (confirm(`Zerar os pontos de ${current.name}?`)) setPoints(current.name, 0)
+                if (confirm(t('mem.confirmZero', { name: current.name }))) setPoints(current.name, 0)
               }}
             >
-              Remover todos os pontos
+              {t('mem.removeAll')}
             </button>
           </aside>
         )}

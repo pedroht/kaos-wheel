@@ -4,6 +4,7 @@ import {
   type HistoryEntry, type Member, type RoleType,
 } from './data/mock'
 import { API_URL, ApiError, fetchData, isValidApiUrl, post, type ApiData } from './api'
+import { translate } from './i18n'
 
 /** De quanto em quanto tempo os dados são relidos da planilha (com a aba visível). */
 const POLL_MS = 30_000
@@ -196,7 +197,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     async (key: string) => {
       const res = await post<{ admin: string }>(apiUrl, key.trim(), { action: 'whoami' })
       setAdmin({ name: res.admin, key: key.trim() })
-      notify('ok', `Bem-vindo, ${res.admin}!`)
+      notify('ok', translate('toast.welcome', { name: res.admin }))
     },
     [apiUrl, notify],
   )
