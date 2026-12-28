@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { useStore } from '../store'
 import { LEADERBOARD_SIZE } from '../data/mock'
+import { useI18n } from '../i18n'
 
 export default function LeaderboardPage() {
   const { members } = useStore()
+  const { t } = useI18n()
 
   const rows = useMemo(() => {
     // sort é estável: em caso de empate vale a ordem da planilha
@@ -25,9 +27,9 @@ export default function LeaderboardPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Leaderboard</h1>
+        <h1>{t('lb.title')}</h1>
         <p className="muted">
-          Os {LEADERBOARD_SIZE} primeiros com mais pontos (sem contar quem está fora do trem) são os <strong className="chosen-word">escolhidos da semana</strong>, em pares: 1º Condutor, 2º VIP, 3º Condutor, e assim por diante.
+          {t('lb.desc1', { n: LEADERBOARD_SIZE })} <strong className="chosen-word">{t('lb.chosen')}</strong>{t('lb.desc2')}
         </p>
       </div>
 
@@ -36,8 +38,8 @@ export default function LeaderboardPage() {
           <thead>
             <tr>
               <th className="rank">#</th>
-              <th>Nome</th>
-              <th className="num">Pontos</th>
+              <th>{t('lb.name')}</th>
+              <th className="num">{t('lb.points')}</th>
             </tr>
           </thead>
           <tbody>
@@ -52,28 +54,28 @@ export default function LeaderboardPage() {
                 ].join(' ')}
               >
                 <td className="rank">
-                  {r.rank === null ? '—' : r.chosen && r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}
+                  {r.rank === null ? '—' : r.chosen ? <span className={'medal' + (r.rank <= 3 ? ' m-' + r.rank : '')}>{r.rank}</span> : r.rank}
                 </td>
                 <td>
                   <span className="lb-name">{r.name}</span>
                   {r.chosen && r.rank !== null && (
                     // Sempre em par: posição ímpar = Condutor, par = VIP
                     r.rank % 2 === 1
-                      ? <span className="badge b-condutor">Condutor</span>
-                      : <span className="badge b-vip">VIP</span>
+                      ? <span className="badge b-condutor">{t('role.Condutor')}</span>
+                      : <span className="badge b-vip">{t('role.VIP')}</span>
                   )}
-                  {r.exclude && <span className="badge b-excluded">fora do trem</span>}
+                  {r.exclude && <span className="badge b-excluded">{t('common.outOfTrain')}</span>}
                 </td>
                 <td className="num mono strong">{r.points}</td>
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr><td colSpan={3} className="muted center pad">Nenhum membro.</td></tr>
+              <tr><td colSpan={3} className="muted center pad">{t('lb.empty')}</td></tr>
             )}
           </tbody>
         </table>
       </div>
-      <p className="muted small center">{chosenCount} escolhidos · {rows.length} membros</p>
+      <p className="muted small center">{t('lb.footer', { c: chosenCount, n: rows.length })}</p>
     </div>
   )
 }

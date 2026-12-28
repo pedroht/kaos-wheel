@@ -4,14 +4,16 @@ import RoulettePage from './pages/Roulette'
 import LeaderboardPage from './pages/Leaderboard'
 import MembersPage from './pages/Members'
 import { AccountChip, StatusBanner, Toasts } from './components/AccountBar'
+import { LangSwitcher, useI18n, type Key } from './i18n'
 
-const links = [
-  { to: '/', label: 'Roleta do Kaos', end: true },
-  { to: '/leaderboard', label: 'Leaderboard' },
-  { to: '/membros', label: 'Membros do Kaos' },
+const links: { to: string; label: Key; end?: boolean }[] = [
+  { to: '/', label: 'nav.roulette', end: true },
+  { to: '/leaderboard', label: 'nav.leaderboard' },
+  { to: '/membros', label: 'nav.members' },
 ]
 
 export default function App() {
+  const { t } = useI18n()
   return (
     <div className="app">
       <header className="topbar">
@@ -22,11 +24,12 @@ export default function App() {
         <nav className="nav">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-              {l.label}
+              {t(l.label)}
             </NavLink>
           ))}
         </nav>
         <div className="spacer" />
+        <LangSwitcher />
         <AccountChip />
       </header>
       <StatusBanner />
